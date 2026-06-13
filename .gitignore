@@ -1,0 +1,9 @@
+build/
+Testing/
+.cache/
+.venv/
+*.json
+!CMakePresets.json
+*.png
+*.pyc
+__pycache__/
