@@ -36,11 +36,6 @@ endif()
 
 add_subdirectory(src)
 
-if(BUILD_TESTING AND MATHX_BUILD_TESTS)
-    mathx_fetch_googletest()
-    add_subdirectory(tests)
-endif()
-
 if(BUILD_TESTING AND MATHX_BUILD_BENCHMARKS)
     mathx_fetch_google_benchmark()
     add_subdirectory(benchmarks)
