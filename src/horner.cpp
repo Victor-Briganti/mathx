@@ -4,17 +4,17 @@
 // PRIVATE
 //==============================================================================
 
-template <typename T>
-static inline T sin_poly_horner(T x)
+template <typename T> static inline T sin_poly_horner(T x)
 {
     using Traits = SinPolyTraits<T>;
 
     const T x2 = x * x;
-    return x * (Traits::C0 + x2 * (Traits::C1 + x2 * (Traits::C2 + x2 * Traits::C3)));
+    return x
+        * (Traits::C0
+            + x2 * (Traits::C1 + x2 * (Traits::C2 + x2 * Traits::C3)));
 }
 
-template <typename T>
-static inline T cos_poly_horner(T x)
+template <typename T> static inline T cos_poly_horner(T x)
 {
     using Traits = CosPolyTraits<T>;
 
@@ -22,13 +22,16 @@ static inline T cos_poly_horner(T x)
     return Traits::C0 + x2 * (Traits::C1 + x2 * (Traits::C2 + x2 * Traits::C3));
 }
 
-template <typename T>
-static inline T tan_poly_horner(T x)
+template <typename T> static inline T tan_poly_horner(T x)
 {
     using Traits = TanPolyTraits<T>;
 
     const T x2 = x * x;
-    return x * (Traits::C0 + x2 * (Traits::C1 + x2 * (Traits::C2 + x2 * (Traits::C3 + x2 * Traits::C4))));
+    return x
+        * (Traits::C0
+            + x2
+                * (Traits::C1
+                    + x2 * (Traits::C2 + x2 * (Traits::C3 + x2 * Traits::C4))));
 }
 
 //==============================================================================

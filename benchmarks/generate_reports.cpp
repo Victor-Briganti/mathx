@@ -30,39 +30,82 @@ static inline float tanf_cossin_estrin(const float x)
     return sinf_estrin_x(x) / cosf_estrin_x(x);
 }
 
-template <typename T>
-struct FunctionCase {
+template <typename T> struct FunctionCase {
     const char* name;
     T (*reference)(T);
     T (*candidate)(T);
 };
 
 std::array function_cases {
-    FunctionCase<double> { .name = "bench_sin_horner", .reference = std::sin, .candidate = sin_horner_x },
-    FunctionCase<double> { .name = "bench_sin_estrin", .reference = std::sin, .candidate = sin_estrin_x },
-    FunctionCase<double> { .name = "bench_sinx", .reference = std::sin, .candidate = sin_geometric_x },
-    FunctionCase<double> { .name = "bench_cos_horner", .reference = std::cos, .candidate = cos_horner_x },
-    FunctionCase<double> { .name = "bench_cos_estrin", .reference = std::cos, .candidate = cos_estrin_x },
-    FunctionCase<double> { .name = "bench_cosx", .reference = std::cos, .candidate = cos_geometric_x },
-    FunctionCase<double> { .name = "bench_tan_horner", .reference = std::tan, .candidate = tan_horner_x },
-    FunctionCase<double> { .name = "bench_tan_estrin", .reference = std::tan, .candidate = tan_estrin_x },
-    FunctionCase<double> { .name = "bench_tan_cossin_horner", .reference = std::tan, .candidate = tan_cossin_horner },
-    FunctionCase<double> { .name = "bench_tan_cossin_estrin", .reference = std::tan, .candidate = tan_cossin_estrin },
-    FunctionCase<double> { .name = "bench_tanx", .reference = std::tan, .candidate = tan_geometric_x },
+    FunctionCase<double> { .name = "bench_sin_horner",
+        .reference = std::sin,
+        .candidate = sin_horner_x },
+    FunctionCase<double> { .name = "bench_sin_estrin",
+        .reference = std::sin,
+        .candidate = sin_estrin_x },
+    FunctionCase<double> { .name = "bench_sinx",
+        .reference = std::sin,
+        .candidate = sin_geometric_x },
+    FunctionCase<double> { .name = "bench_cos_horner",
+        .reference = std::cos,
+        .candidate = cos_horner_x },
+    FunctionCase<double> { .name = "bench_cos_estrin",
+        .reference = std::cos,
+        .candidate = cos_estrin_x },
+    FunctionCase<double> { .name = "bench_cosx",
+        .reference = std::cos,
+        .candidate = cos_geometric_x },
+    FunctionCase<double> { .name = "bench_tan_horner",
+        .reference = std::tan,
+        .candidate = tan_horner_x },
+    FunctionCase<double> { .name = "bench_tan_estrin",
+        .reference = std::tan,
+        .candidate = tan_estrin_x },
+    FunctionCase<double> { .name = "bench_tan_cossin_horner",
+        .reference = std::tan,
+        .candidate = tan_cossin_horner },
+    FunctionCase<double> { .name = "bench_tan_cossin_estrin",
+        .reference = std::tan,
+        .candidate = tan_cossin_estrin },
+    FunctionCase<double> { .name = "bench_tanx",
+        .reference = std::tan,
+        .candidate = tan_geometric_x },
 };
 
 std::array function_float_cases {
-    FunctionCase<float> { .name = "bench_sin_horner", .reference = std::sin, .candidate = sinf_horner_x },
-    FunctionCase<float> { .name = "bench_sin_estrin", .reference = std::sin, .candidate = sinf_estrin_x },
-    FunctionCase<float> { .name = "bench_sinx", .reference = std::sin, .candidate = sin_geometric_x },
-    FunctionCase<float> { .name = "bench_cos_horner", .reference = std::cos, .candidate = cosf_horner_x },
-    FunctionCase<float> { .name = "bench_cos_estrin", .reference = std::cos, .candidate = cosf_estrin_x },
-    FunctionCase<float> { .name = "bench_cosx", .reference = std::cos, .candidate = cos_geometric_x },
-    FunctionCase<float> { .name = "bench_tan_horner", .reference = std::tan, .candidate = tanf_horner_x },
-    FunctionCase<float> { .name = "bench_tan_estrin", .reference = std::tan, .candidate = tanf_estrin_x },
-    FunctionCase<float> { .name = "bench_tan_cossin_horner", .reference = std::tan, .candidate = tanf_cossin_horner },
-    FunctionCase<float> { .name = "bench_tan_cossin_estrin", .reference = std::tan, .candidate = tanf_cossin_estrin },
-    FunctionCase<float> { .name = "bench_tanx", .reference = std::tan, .candidate = tan_geometric_x },
+    FunctionCase<float> { .name = "bench_sin_horner",
+        .reference = std::sin,
+        .candidate = sinf_horner_x },
+    FunctionCase<float> { .name = "bench_sin_estrin",
+        .reference = std::sin,
+        .candidate = sinf_estrin_x },
+    FunctionCase<float> { .name = "bench_sinx",
+        .reference = std::sin,
+        .candidate = sin_geometric_x },
+    FunctionCase<float> { .name = "bench_cos_horner",
+        .reference = std::cos,
+        .candidate = cosf_horner_x },
+    FunctionCase<float> { .name = "bench_cos_estrin",
+        .reference = std::cos,
+        .candidate = cosf_estrin_x },
+    FunctionCase<float> { .name = "bench_cosx",
+        .reference = std::cos,
+        .candidate = cos_geometric_x },
+    FunctionCase<float> { .name = "bench_tan_horner",
+        .reference = std::tan,
+        .candidate = tanf_horner_x },
+    FunctionCase<float> { .name = "bench_tan_estrin",
+        .reference = std::tan,
+        .candidate = tanf_estrin_x },
+    FunctionCase<float> { .name = "bench_tan_cossin_horner",
+        .reference = std::tan,
+        .candidate = tanf_cossin_horner },
+    FunctionCase<float> { .name = "bench_tan_cossin_estrin",
+        .reference = std::tan,
+        .candidate = tanf_cossin_estrin },
+    FunctionCase<float> { .name = "bench_tanx",
+        .reference = std::tan,
+        .candidate = tan_geometric_x },
 };
 
 int generate_reports(const std::filesystem::path& output_dir)
@@ -70,7 +113,8 @@ int generate_reports(const std::filesystem::path& output_dir)
     std::error_code error;
     std::filesystem::create_directories(output_dir, error);
     if (error) {
-        std::cerr << "failed to create report directory '" << output_dir.string() << "': " << error.message() << '\n';
+        std::cerr << "failed to create report directory '"
+                  << output_dir.string() << "': " << error.message() << '\n';
         return 1;
     }
 
@@ -78,7 +122,8 @@ int generate_reports(const std::filesystem::path& output_dir)
         const auto output_path = output_dir / (std::string(func.name) + ".csv");
         std::ofstream output(output_path);
         if (!output) {
-            std::cerr << "failed to open report file '" << output_path.string() << "'\n";
+            std::cerr << "failed to open report file '" << output_path.string()
+                      << "'\n";
             return 1;
         }
 
@@ -86,7 +131,8 @@ int generate_reports(const std::filesystem::path& output_dir)
         output << std::setprecision(17);
 
         for (const double x : input_values<double>()) {
-            output << x << ',' << func.reference(x) << ',' << func.candidate(x) << '\n';
+            output << x << ',' << func.reference(x) << ',' << func.candidate(x)
+                   << '\n';
         }
     }
 
@@ -94,7 +140,8 @@ int generate_reports(const std::filesystem::path& output_dir)
         const auto output_path = output_dir / (std::string(func.name) + ".csv");
         std::ofstream output(output_path);
         if (!output) {
-            std::cerr << "failed to open report file '" << output_path.string() << "'\n";
+            std::cerr << "failed to open report file '" << output_path.string()
+                      << "'\n";
             return 1;
         }
 
@@ -102,7 +149,8 @@ int generate_reports(const std::filesystem::path& output_dir)
         output << std::setprecision(17);
 
         for (const float x : input_values<float>()) {
-            output << x << ',' << func.reference(x) << ',' << func.candidate(x) << '\n';
+            output << x << ',' << func.reference(x) << ',' << func.candidate(x)
+                   << '\n';
         }
     }
 
@@ -118,6 +166,7 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    const auto output_dir = argc == 2 ? std::filesystem::path(argv[1]) : std::filesystem::path("report");
+    const auto output_dir = argc == 2 ? std::filesystem::path(argv[1])
+                                      : std::filesystem::path("report");
     return generate_reports(output_dir);
 }

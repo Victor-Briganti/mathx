@@ -4,8 +4,7 @@
 // PRIVATE
 //==============================================================================
 
-template <typename T>
-static inline T sin_poly_estrin(const T x)
+template <typename T> static inline T sin_poly_estrin(const T x)
 {
     using Traits = SinPolyTraits<T>;
 
@@ -18,8 +17,7 @@ static inline T sin_poly_estrin(const T x)
     return x * (t0 + t1 * x4);
 }
 
-template <typename T>
-static inline T cos_poly_estrin(const T x)
+template <typename T> static inline T cos_poly_estrin(const T x)
 {
     using Traits = CosPolyTraits<T>;
 
@@ -32,8 +30,7 @@ static inline T cos_poly_estrin(const T x)
     return t0 + t1 * x4;
 }
 
-template <typename T>
-static inline T tan_poly_estrin(const T x)
+template <typename T> static inline T tan_poly_estrin(const T x)
 {
     using Traits = TanPolyTraits<T>;
 

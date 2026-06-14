@@ -8,26 +8,25 @@
 // Geometric Method
 //==============================================================================
 
-template <typename T>
-inline T cos_geometric_x(const T x)
+template <typename T> inline T cos_geometric_x(const T x)
 {
-    constexpr T TP = static_cast<T>(1.0) / (static_cast<T>(2.0) * std::numbers::pi_v<T>);
+    constexpr T TP
+        = static_cast<T>(1.0) / (static_cast<T>(2.0) * std::numbers::pi_v<T>);
     T y = x * TP;
     y -= static_cast<T>(0.25) + std::floor(y + static_cast<T>(0.25));
     return y * static_cast<T>(16.0) * (std::abs(y) - static_cast<T>(0.5));
 }
 
-template <typename T>
-inline T sin_geometric_x(const T x)
+template <typename T> inline T sin_geometric_x(const T x)
 {
-    constexpr T TP = static_cast<T>(1.0) / (static_cast<T>(2.0) * std::numbers::pi_v<T>);
+    constexpr T TP
+        = static_cast<T>(1.0) / (static_cast<T>(2.0) * std::numbers::pi_v<T>);
     T y = x * TP;
     y -= static_cast<T>(0.5) + std::floor(y);
     return y * static_cast<T>(16.0) * (std::abs(y) - static_cast<T>(0.5));
 }
 
-template <typename T>
-inline T tan_geometric_x(const T x)
+template <typename T> inline T tan_geometric_x(const T x)
 {
     return sin_geometric_x(x) / cos_geometric_x(x);
 }
