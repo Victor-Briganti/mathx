@@ -4,14 +4,12 @@
 #include <benchmark/benchmark.h>
 
 #include <cmath>
-#include <cstddef>
 #include <cstdint>
-#include <random>
 #include <vector>
 
 static void bench_std_sin(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -31,7 +29,7 @@ BENCHMARK(bench_std_sin);
 
 static void bench_sin_horner(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -51,7 +49,7 @@ BENCHMARK(bench_sin_horner);
 
 static void bench_sin_estrin(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -71,7 +69,7 @@ BENCHMARK(bench_sin_estrin);
 
 static void bench_sinx(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -91,7 +89,7 @@ BENCHMARK(bench_sinx);
 
 static void bench_std_cos(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -111,7 +109,7 @@ BENCHMARK(bench_std_cos);
 
 static void bench_cos_horner(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -131,7 +129,7 @@ BENCHMARK(bench_cos_horner);
 
 static void bench_cos_estrin(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -151,7 +149,7 @@ BENCHMARK(bench_cos_estrin);
 
 static void bench_cosx(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -171,7 +169,7 @@ BENCHMARK(bench_cosx);
 
 static void bench_std_tan(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -191,7 +189,7 @@ BENCHMARK(bench_std_tan);
 
 static void bench_tan_horner(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -211,7 +209,7 @@ BENCHMARK(bench_tan_horner);
 
 static void bench_tan_estrin(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -231,7 +229,7 @@ BENCHMARK(bench_tan_estrin);
 
 static void bench_tan_cossin_horner(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -251,7 +249,7 @@ BENCHMARK(bench_tan_cossin_horner);
 
 static void bench_tan_cossin_estrin(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;
@@ -271,7 +269,7 @@ BENCHMARK(bench_tan_cossin_estrin);
 
 static void bench_tanx(benchmark::State& state)
 {
-    const auto& values = input_values();
+    const auto& values = input_values<double>();
 
     for (auto _ : state) {
         double acc = 0.0;

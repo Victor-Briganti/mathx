@@ -1,5 +1,5 @@
-#include "mathx.h"
 #include "bench_utils.h"
+#include "mathx.h"
 
 #include <filesystem>
 #include <fstream>
@@ -20,24 +20,49 @@ static inline double tan_cossin_estrin(const double x)
     return sin_estrin_x(x) / cos_estrin_x(x);
 }
 
+static inline float tanf_cossin_horner(const float x)
+{
+    return sinf_horner_x(x) / cosf_horner_x(x);
+}
+
+static inline float tanf_cossin_estrin(const float x)
+{
+    return sinf_estrin_x(x) / cosf_estrin_x(x);
+}
+
+template <typename T>
 struct FunctionCase {
     const char* name;
-    double (*reference)(double);
-    double (*candidate)(double);
+    T (*reference)(T);
+    T (*candidate)(T);
 };
 
 std::array function_cases {
-    FunctionCase { .name = "bench_sin_horner", .reference = std::sin, .candidate = sin_horner_x },
-    FunctionCase { .name = "bench_sin_estrin", .reference = std::sin, .candidate = sin_estrin_x },
-    FunctionCase { .name = "bench_sinx", .reference = std::sin, .candidate = sin_geometric_x },
-    FunctionCase { .name = "bench_cos_horner", .reference = std::cos, .candidate = cos_horner_x },
-    FunctionCase { .name = "bench_cos_estrin", .reference = std::cos, .candidate = cos_estrin_x },
-    FunctionCase { .name = "bench_cosx", .reference = std::cos, .candidate = cos_geometric_x },
-    FunctionCase { .name = "bench_tan_horner", .reference = std::tan, .candidate = tan_horner_x },
-    FunctionCase { .name = "bench_tan_estrin", .reference = std::tan, .candidate = tan_estrin_x },
-    FunctionCase { .name = "bench_tan_cossin_horner", .reference = std::tan, .candidate = tan_cossin_horner },
-    FunctionCase { .name = "bench_tan_cossin_estrin", .reference = std::tan, .candidate = tan_cossin_estrin },
-    FunctionCase { .name = "bench_tanx", .reference = std::tan, .candidate = tan_geometric_x },
+    FunctionCase<double> { .name = "bench_sin_horner", .reference = std::sin, .candidate = sin_horner_x },
+    FunctionCase<double> { .name = "bench_sin_estrin", .reference = std::sin, .candidate = sin_estrin_x },
+    FunctionCase<double> { .name = "bench_sinx", .reference = std::sin, .candidate = sin_geometric_x },
+    FunctionCase<double> { .name = "bench_cos_horner", .reference = std::cos, .candidate = cos_horner_x },
+    FunctionCase<double> { .name = "bench_cos_estrin", .reference = std::cos, .candidate = cos_estrin_x },
+    FunctionCase<double> { .name = "bench_cosx", .reference = std::cos, .candidate = cos_geometric_x },
+    FunctionCase<double> { .name = "bench_tan_horner", .reference = std::tan, .candidate = tan_horner_x },
+    FunctionCase<double> { .name = "bench_tan_estrin", .reference = std::tan, .candidate = tan_estrin_x },
+    FunctionCase<double> { .name = "bench_tan_cossin_horner", .reference = std::tan, .candidate = tan_cossin_horner },
+    FunctionCase<double> { .name = "bench_tan_cossin_estrin", .reference = std::tan, .candidate = tan_cossin_estrin },
+    FunctionCase<double> { .name = "bench_tanx", .reference = std::tan, .candidate = tan_geometric_x },
+};
+
+std::array function_float_cases {
+    FunctionCase<float> { .name = "bench_sin_horner", .reference = std::sin, .candidate = sinf_horner_x },
+    FunctionCase<float> { .name = "bench_sin_estrin", .reference = std::sin, .candidate = sinf_estrin_x },
+    FunctionCase<float> { .name = "bench_sinx", .reference = std::sin, .candidate = sin_geometric_x },
+    FunctionCase<float> { .name = "bench_cos_horner", .reference = std::cos, .candidate = cosf_horner_x },
+    FunctionCase<float> { .name = "bench_cos_estrin", .reference = std::cos, .candidate = cosf_estrin_x },
+    FunctionCase<float> { .name = "bench_cosx", .reference = std::cos, .candidate = cos_geometric_x },
+    FunctionCase<float> { .name = "bench_tan_horner", .reference = std::tan, .candidate = tanf_horner_x },
+    FunctionCase<float> { .name = "bench_tan_estrin", .reference = std::tan, .candidate = tanf_estrin_x },
+    FunctionCase<float> { .name = "bench_tan_cossin_horner", .reference = std::tan, .candidate = tanf_cossin_horner },
+    FunctionCase<float> { .name = "bench_tan_cossin_estrin", .reference = std::tan, .candidate = tanf_cossin_estrin },
+    FunctionCase<float> { .name = "bench_tanx", .reference = std::tan, .candidate = tan_geometric_x },
 };
 
 int generate_reports(const std::filesystem::path& output_dir)
@@ -60,7 +85,23 @@ int generate_reports(const std::filesystem::path& output_dir)
         output << "x,reference,candidate\n";
         output << std::setprecision(17);
 
-        for (const double x : input_values()) {
+        for (const double x : input_values<double>()) {
+            output << x << ',' << func.reference(x) << ',' << func.candidate(x) << '\n';
+        }
+    }
+
+    for (const auto& func : function_float_cases) {
+        const auto output_path = output_dir / (std::string(func.name) + ".csv");
+        std::ofstream output(output_path);
+        if (!output) {
+            std::cerr << "failed to open report file '" << output_path.string() << "'\n";
+            return 1;
+        }
+
+        output << "x,reference,candidate\n";
+        output << std::setprecision(17);
+
+        for (const float x : input_values<float>()) {
             output << x << ',' << func.reference(x) << ',' << func.candidate(x) << '\n';
         }
     }

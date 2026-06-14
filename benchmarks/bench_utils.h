@@ -2,6 +2,7 @@
 #define MATHX_BENCHMARKS_FUNCTION_CASES_H
 
 #include <cstddef>
+#include <numbers>
 #include <random>
 #include <vector>
 
@@ -9,14 +10,15 @@ namespace {
 
 constexpr std::size_t N = 4096;
 
-static std::vector<double> generate_random_vector(std::size_t size,
-    double lower = -M_PI,
-    double upper = M_PI)
+template <typename T>
+static std::vector<T> generate_random_vector(std::size_t size,
+    T lower = -std::numbers::pi_v<T>,
+    T upper = std::numbers::pi_v<T>)
 {
     std::mt19937_64 gen(12345);
-    std::uniform_real_distribution<double> dist(lower, upper);
+    std::uniform_real_distribution<T> dist(lower, upper);
 
-    std::vector<double> values(size);
+    std::vector<T> values(size);
 
     for (std::size_t i = 0; i < size; ++i) {
         values[i] = dist(gen);
@@ -27,9 +29,10 @@ static std::vector<double> generate_random_vector(std::size_t size,
 
 } // namespace
 
-const std::vector<double>& input_values()
+template <typename T>
+const std::vector<T>& input_values()
 {
-    static const std::vector<double> values = generate_random_vector(N);
+    static const std::vector<T> values = generate_random_vector<T>(N);
     return values;
 }
 
