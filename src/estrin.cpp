@@ -2,6 +2,18 @@
 
 constexpr double PI_4 = 0x1.921fb54442d18p-1;
 
+static inline double reconstruct_sin(int q, double s, double c)
+{
+    const int n = q & 3;
+    const double sign = 1.0 - 2.0 * static_cast<double>((n >> 1) & 1);
+    return sign * (s + static_cast<double>(n & 1) * (c - s));
+}
+
+static inline double reconstruct_cos(int q, double s, double c)
+{
+    return reconstruct_sin(q + 1, s, c);
+}
+
 static inline double sin_poly_estrin(const double x)
 {
     static constexpr double c0 = 0x1.ffffff8948109p-1;
@@ -62,18 +74,10 @@ double sin_estrin_x(const double x)
         q = res.q;
     }
 
-    switch (q & 3) {
-    case 0:
-        return sin_poly_estrin(r);
-    case 1:
-        return cos_poly_estrin(r);
-    case 2:
-        return -sin_poly_estrin(r);
-    case 3:
-        return -cos_poly_estrin(r);
-    default:
-        return 0.0;
-    }
+    const double s = sin_poly_estrin(r);
+    const double c = cos_poly_estrin(r);
+
+    return reconstruct_sin(q, s, c);
 }
 
 double cos_estrin_x(const double x)
@@ -86,33 +90,26 @@ double cos_estrin_x(const double x)
         q = res.q;
     }
 
-    switch (q & 3) {
-    case 0:
-        return cos_poly_estrin(r);
-    case 1:
-        return -sin_poly_estrin(r);
-    case 2:
-        return -cos_poly_estrin(r);
-    case 3:
-        return sin_poly_estrin(r);
-    default:
-        return 0.0;
-    }
+    const double s = sin_poly_estrin(r);
+    const double c = cos_poly_estrin(r);
+
+    return reconstruct_cos(q, s, c);
 }
 
-double tan_estrin_x(const double x) {
-  double r = x;
-  int q = 0;
-  if (__builtin_expect(x > PI_4 || x < -PI_4, 0)) {
-    auto res = cody_waite(x);
-    r = res.r;
-    q = res.q;
-  }
+double tan_estrin_x(const double x)
+{
+    double r = x;
+    int q = 0;
+    if (__builtin_expect(x > PI_4 || x < -PI_4, 0)) {
+        auto res = cody_waite(x);
+        r = res.r;
+        q = res.q;
+    }
 
-  const double p = tan_poly_estrin(r);
-  if (q & 1) {
-    return -1.0 / p;
-  } 
+    const double p = tan_poly_estrin(r);
+    if (q & 1) {
+        return -1.0 / p;
+    }
 
-  return p;
+    return p;
 }
