@@ -64,11 +64,50 @@ def normalize_trig_name(name: str) -> str:
     return name
 
 
+def format_variant_label(name: str) -> str:
+    if name == "sin_std":
+        return "std_sin"
+
+    return name
+
+
+def save_bar_graph(
+    labels: list[str],
+    medians: list[float],
+    stddevs: list[float],
+    title: str,
+    save_path: Path,
+) -> None:
+    cmap = plt.get_cmap("tab10")
+    positions = np.arange(len(labels))
+    colors = [cmap(index % cmap.N) for index in range(len(labels))]
+
+    width = max(8, len(labels) * 1.2)
+    _, axis = plt.subplots(figsize=(width, 6))
+    axis.bar(
+        positions,
+        medians,
+        width=0.6,
+        color=colors,
+        edgecolor="black",
+        yerr=stddevs,
+        capsize=7,
+    )
+
+    axis.set_xticks(positions)
+    axis.set_xticklabels(labels, rotation=30, ha="right")
+    axis.set_ylabel("CPU Time")
+    axis.set_title(title)
+    axis.grid(axis="y", linestyle="--", linewidth=0.5, alpha=0.5)
+
+    plt.tight_layout()
+    plt.savefig(save_path, format="pdf", bbox_inches="tight")
+    plt.close()
+
+
 def generate_graph(data: [str, Any], functions: [str]):
     out_dir = Path(variables.REPORT_CYCLES_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
-
-    cmap = plt.get_cmap("tab10")
 
     for trig in functions:
         normalized_trig = normalize_trig_name(trig)
@@ -80,38 +119,74 @@ def generate_graph(data: [str, Any], functions: [str]):
         if not variants:
             continue
 
-        cpu_medians = [data[v].get("median", {}).get("cpu_time", 0) for v in variants]
-        cpu_stddevs = [data[v].get("stddev", {}).get("cpu_time", 0) for v in variants]
-
-        barWidth = 0.5
-        r1 = np.arange(len(variants))
-        bar_colors = [cmap(i % cmap.N) for i in range(len(variants))]
-
-        plt.figure(figsize=(8, 6))
-        plt.bar(
-            r1,
-            cpu_medians,
-            width=barWidth,
-            color=bar_colors,
-            edgecolor="black",
-            yerr=cpu_stddevs,
-            capsize=7,
-        )
-
-        plt.xticks(r1, variants)
-        plt.ylabel("CPU Time")
-        plt.title(f"CPU Time Benchmark Results for {FULL_NAME[trig]}")
+        cpu_medians = [
+            data[variant].get("median", {}).get("cpu_time", 0) for variant in variants
+        ]
+        cpu_stddevs = [
+            data[variant].get("stddev", {}).get("cpu_time", 0) for variant in variants
+        ]
+        labels = [format_variant_label(variant) for variant in variants]
 
         save_path = out_dir / f"{trig}_benchmark.pdf"
-        plt.savefig(save_path, format="pdf", bbox_inches="tight")
-        plt.close()
+        save_bar_graph(
+            labels,
+            cpu_medians,
+            cpu_stddevs,
+            f"CPU Time Benchmark Results for {FULL_NAME[trig]}",
+            save_path,
+        )
+
+
+def generate_all_graph(
+    data: dict[str, Any], trig_names: list[str], output_name: str, title: str
+) -> None:
+    out_dir = Path(variables.REPORT_CYCLES_DIR)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    ordered_variants: list[str] = []
+    for trig in trig_names:
+        normalized_trig = normalize_trig_name(trig)
+        valid_bases = [normalized_trig, f"{normalized_trig}x"]
+        ordered_variants.extend(
+            variant
+            for variant in data.keys()
+            if variant not in ordered_variants
+            and any(part in valid_bases for part in variant.split("_"))
+        )
+
+    if not ordered_variants:
+        return
+
+    labels = [format_variant_label(variant) for variant in ordered_variants]
+    cpu_medians = [
+        data[variant].get("median", {}).get("cpu_time", 0)
+        for variant in ordered_variants
+    ]
+    cpu_stddevs = [
+        data[variant].get("stddev", {}).get("cpu_time", 0)
+        for variant in ordered_variants
+    ]
+
+    save_bar_graph(labels, cpu_medians, cpu_stddevs, title, out_dir / output_name)
 
 
 def plot_bench():
     bench = load_file(variables.BENCH)
     data = load_data(bench, variables.TRIG_FUNCTIONS)
     generate_graph(data, ["sin", "cos", "tan"])
+    generate_all_graph(
+        data,
+        ["sin", "cos", "tan"],
+        "all_benchmark.pdf",
+        "CPU Time Benchmark Results for All Double Functions",
+    )
 
     benchf = load_file(variables.BENCHF)
     dataf = load_data(benchf, variables.TRIG_FUNCTIONS)
     generate_graph(dataf, ["sinf", "cosf", "tanf"])
+    generate_all_graph(
+        dataf,
+        ["sinf", "cosf", "tanf"],
+        "allf_benchmark.pdf",
+        "CPU Time Benchmark Results for All Float Functions",
+    )
