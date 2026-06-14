@@ -1,11 +1,11 @@
 find_program(UV_EXECUTABLE uv REQUIRED)
 
-add_executable(mathx_benchmarks mathx_benchmarks.cpp)
-add_executable(mathx_benchmarks_float mathx_benchmarks_float.cpp)
+add_executable(benchmark_cycles benchmark_cycles.cpp)
+add_executable(benchmark_cycles_float benchmark_cycles_float.cpp)
 add_executable(mathx_generate_reports generate_reports.cpp)
 
-target_link_libraries(mathx_benchmarks PRIVATE benchmark::benchmark mathx mathx_warnings)
-target_link_libraries(mathx_benchmarks_float PRIVATE benchmark::benchmark mathx mathx_warnings)
+target_link_libraries(benchmark_cycles PRIVATE benchmark::benchmark mathx mathx_warnings)
+target_link_libraries(benchmark_cycles_float PRIVATE benchmark::benchmark mathx mathx_warnings)
 target_link_libraries(mathx_generate_reports PRIVATE mathx mathx_warnings)
 
 set(MATHX_REPORT_DIR "${PROJECT_SOURCE_DIR}/report")
@@ -13,7 +13,7 @@ set(MATHX_REPORT_DIR "${PROJECT_SOURCE_DIR}/report")
 add_test(
     NAME benchmark.mathx.sum
     COMMAND
-        mathx_benchmarks
+        benchmark_cycles
         --benchmark_min_time=0.001
         --benchmark_repetitions=1
         --benchmark_report_aggregates_only=true
