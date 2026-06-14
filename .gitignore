@@ -1,5 +1,6 @@
 build/
 Testing/
+report/
 .cache/
 .venv/
 *.json

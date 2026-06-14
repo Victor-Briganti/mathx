@@ -1,3 +1,4 @@
+#include "bench_utils.h"
 #include "mathx.h"
 
 #include <benchmark/benchmark.h>
@@ -7,30 +8,6 @@
 #include <cstdint>
 #include <random>
 #include <vector>
-
-constexpr std::size_t N = 4096;
-
-static std::vector<double> generate_random_vector(std::size_t size,
-    double lower = -M_PI,
-    double upper = M_PI)
-{
-    std::mt19937_64 gen(12345);
-    std::uniform_real_distribution<double> dist(lower, upper);
-
-    std::vector<double> values(size);
-
-    for (std::size_t i = 0; i < size; ++i) {
-        values[i] = dist(gen);
-    }
-
-    return values;
-}
-
-static const std::vector<double>& input_values()
-{
-    static const std::vector<double> values = generate_random_vector(N);
-    return values;
-}
 
 static void bench_std_sin(benchmark::State& state)
 {
@@ -100,7 +77,6 @@ static void bench_sinx(benchmark::State& state)
         double acc = 0.0;
 
         for (double x : values) {
-            // benchmark::DoNotOptimize(x);
             acc += sin_geometric_x(x);
         }
 
@@ -141,7 +117,6 @@ static void bench_cos_horner(benchmark::State& state)
         double acc = 0.0;
 
         for (double x : values) {
-            // benchmark::DoNotOptimize(x);
             acc += cos_horner_x(x);
         }
 
