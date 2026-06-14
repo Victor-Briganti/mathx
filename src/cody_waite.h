@@ -28,17 +28,17 @@ static inline Reduction cody_waite(double x)
     constexpr double INV_PI2 = 0x1.45f306dc9c883p-1;
 
     // Split representation of pi / 2
-    constexpr double c1 = 0x1.921fb54400000p+0;
-    constexpr double c2 = 0x1.0b4611a600000p-34;
-    constexpr double c3 = 0x1.3198a2e000000p-69;
-    constexpr double c4 = 0x1.b839a25200000p-104;
+    constexpr double C1 = 0x1.921fb54400000p+0;
+    constexpr double C2 = 0x1.0b4611a600000p-34;
+    constexpr double C3 = 0x1.3198a2e000000p-69;
+    constexpr double C4 = 0x1.b839a25200000p-104;
 
     const double kf = neartoint(x * INV_PI2);
 
-    double r = x - kf * c1;
-    r -= kf * c2;
-    r -= kf * c3;
-    r -= kf * c4;
+    double r = x - kf * C1;
+    r -= kf * C2;
+    r -= kf * C3;
+    r -= kf * C4;
 
     return { .r = r, .q = static_cast<int>(kf) };
 }

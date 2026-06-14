@@ -9,16 +9,16 @@
 
 inline double cos_geometric_x(const double x)
 {
-    constexpr double tp = 1.0 / (2.0 * M_PI);
-    double y = x * tp;
+    constexpr double TP = 1.0 / (2.0 * M_PI);
+    double y = x * TP;
     y -= 0.25 + std::floor(y + 0.25);
     return y * 16.0 * (std::abs(y) - 0.5);
 }
 
 inline double sin_geometric_x(const double x)
 {
-    constexpr double tp = 1.0 / (2.0 * M_PI);
-    double y = x * tp;
+    constexpr double TP = 1.0 / (2.0 * M_PI);
+    double y = x * TP;
     y -= 0.5 + std::floor(y);
     return y * 16.0 * (std::abs(y) - 0.5);
 }
