@@ -1,10 +1,12 @@
 import json
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
 import variables
+from ulp import load_absolute_error_samples, load_ulp_samples
 
 
 def load_file(bench: str) -> dict[str, Any]:
@@ -74,9 +76,11 @@ def format_variant_label(name: str) -> str:
 def save_bar_graph(
     labels: list[str],
     medians: list[float],
-    stddevs: list[float],
     title: str,
     save_path: Path,
+    ylabel: str = "CPU Time",
+    yscale: str = "linear",
+    errors: list[float] | list[list[float]] | None = None,
 ) -> None:
     cmap = plt.get_cmap("tab10")
     positions = np.arange(len(labels))
@@ -90,14 +94,15 @@ def save_bar_graph(
         width=0.6,
         color=colors,
         edgecolor="black",
-        yerr=stddevs,
-        capsize=7,
+        yerr=errors,
+        capsize=7 if errors is not None else 0,
     )
 
     axis.set_xticks(positions)
     axis.set_xticklabels(labels, rotation=30, ha="right")
-    axis.set_ylabel("CPU Time")
+    axis.set_ylabel(ylabel)
     axis.set_title(title)
+    axis.set_yscale(yscale)
     axis.grid(axis="y", linestyle="--", linewidth=0.5, alpha=0.5)
 
     plt.tight_layout()
@@ -131,9 +136,9 @@ def generate_graph(data: [str, Any], functions: [str]):
         save_bar_graph(
             labels,
             cpu_medians,
-            cpu_stddevs,
             f"CPU Time Benchmark Results for {FULL_NAME[trig]}",
             save_path,
+            errors=cpu_stddevs,
         )
 
 
@@ -167,7 +172,131 @@ def generate_all_graph(
         for variant in ordered_variants
     ]
 
-    save_bar_graph(labels, cpu_medians, cpu_stddevs, title, out_dir / output_name)
+    save_bar_graph(
+        labels, cpu_medians, title, out_dir / output_name, errors=cpu_stddevs
+    )
+
+
+def generate_ulp_graph(data: dict[str, list[float]], functions: list[str]) -> None:
+    out_dir = Path(variables.REPORT_ULP_DIR)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    for trig in functions:
+        normalized_trig = normalize_trig_name(trig)
+        valid_bases = [normalized_trig, f"{normalized_trig}x"]
+        variants = [
+            key
+            for key in data.keys()
+            if any(part in valid_bases for part in key.split("_"))
+        ]
+
+        if not variants:
+            continue
+
+        labels = [format_variant_label(variant) for variant in variants]
+        ulp_medians = [median(data[variant]) for variant in variants]
+        save_bar_graph(
+            labels,
+            ulp_medians,
+            f"ULP Error Results for {FULL_NAME[trig]}",
+            out_dir / f"{trig}_ulp.pdf",
+            ylabel="ULP Error",
+            yscale="log",
+        )
+
+
+def generate_all_ulp_graph(
+    data: dict[str, list[float]], trig_names: list[str], output_name: str, title: str
+) -> None:
+    out_dir = Path(variables.REPORT_ULP_DIR)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    ordered_variants: list[str] = []
+    for trig in trig_names:
+        normalized_trig = normalize_trig_name(trig)
+        valid_bases = [normalized_trig, f"{normalized_trig}x"]
+        ordered_variants.extend(
+            variant
+            for variant in data.keys()
+            if variant not in ordered_variants
+            and any(part in valid_bases for part in variant.split("_"))
+        )
+
+    if not ordered_variants:
+        return
+
+    labels = [format_variant_label(variant) for variant in ordered_variants]
+    ulp_medians = [median(data[variant]) for variant in ordered_variants]
+    save_bar_graph(
+        labels,
+        ulp_medians,
+        title,
+        out_dir / output_name,
+        ylabel="ULP Error",
+        yscale="log",
+    )
+
+
+def generate_absolute_error_graph(
+    data: dict[str, list[float]], functions: list[str]
+) -> None:
+    out_dir = Path(variables.REPORT_ULP_DIR)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    for trig in functions:
+        normalized_trig = normalize_trig_name(trig)
+        valid_bases = [normalized_trig, f"{normalized_trig}x"]
+        variants = [
+            key
+            for key in data.keys()
+            if any(part in valid_bases for part in key.split("_"))
+        ]
+
+        if not variants:
+            continue
+
+        labels = [format_variant_label(variant) for variant in variants]
+        error_medians = [median(data[variant]) for variant in variants]
+        save_bar_graph(
+            labels,
+            error_medians,
+            f"Absolute Error Results for {FULL_NAME[trig]}",
+            out_dir / f"{trig}_absolute_error.pdf",
+            ylabel="Absolute Error",
+            yscale="log",
+        )
+
+
+def generate_all_absolute_error_graph(
+    data: dict[str, list[float]], trig_names: list[str], output_name: str, title: str
+) -> None:
+    out_dir = Path(variables.REPORT_ULP_DIR)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    ordered_variants: list[str] = []
+    for trig in trig_names:
+        normalized_trig = normalize_trig_name(trig)
+        valid_bases = [normalized_trig, f"{normalized_trig}x"]
+        ordered_variants.extend(
+            variant
+            for variant in data.keys()
+            if variant not in ordered_variants
+            and any(part in valid_bases for part in variant.split("_"))
+        )
+
+    if not ordered_variants:
+        return
+
+    labels = [format_variant_label(variant) for variant in ordered_variants]
+    error_medians = [median(data[variant]) for variant in ordered_variants]
+    save_bar_graph(
+        labels,
+        error_medians,
+        title,
+        out_dir / output_name,
+        ylabel="Absolute Error",
+        yscale="log",
+    )
 
 
 def plot_bench():
@@ -189,4 +318,46 @@ def plot_bench():
         ["sinf", "cosf", "tanf"],
         "allf_benchmark.pdf",
         "CPU Time Benchmark Results for All Float Functions",
+    )
+
+
+def plot_ulp() -> None:
+    data = load_ulp_samples(variables.TRIG_FUNCTIONS, use_float=False)
+    generate_ulp_graph(data, ["sin", "cos", "tan"])
+    generate_all_ulp_graph(
+        data,
+        ["sin", "cos", "tan"],
+        "all_ulp.pdf",
+        "ULP Error Results for All Double Functions",
+    )
+
+    dataf = load_ulp_samples(variables.TRIG_FUNCTIONS, use_float=True)
+    generate_ulp_graph(dataf, ["sinf", "cosf", "tanf"])
+    generate_all_ulp_graph(
+        dataf,
+        ["sinf", "cosf", "tanf"],
+        "allf_ulp.pdf",
+        "ULP Error Results for All Float Functions",
+    )
+
+    absolute_data = load_absolute_error_samples(
+        variables.TRIG_FUNCTIONS, use_float=False
+    )
+    generate_absolute_error_graph(absolute_data, ["sin", "cos", "tan"])
+    generate_all_absolute_error_graph(
+        absolute_data,
+        ["sin", "cos", "tan"],
+        "all_absolute_error.pdf",
+        "Absolute Error Results for All Double Functions",
+    )
+
+    absolute_dataf = load_absolute_error_samples(
+        variables.TRIG_FUNCTIONS, use_float=True
+    )
+    generate_absolute_error_graph(absolute_dataf, ["sinf", "cosf", "tanf"])
+    generate_all_absolute_error_graph(
+        absolute_dataf,
+        ["sinf", "cosf", "tanf"],
+        "allf_absolute_error.pdf",
+        "Absolute Error Results for All Float Functions",
     )

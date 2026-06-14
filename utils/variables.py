@@ -1,6 +1,7 @@
 # Binaries
 BENCH = "benchmark_cycles"
 BENCHF = "benchmark_cycles_float"
+ULP = "precision"
 
 # Common Directories
 BENCH_DIR = "build/benchmarks/"

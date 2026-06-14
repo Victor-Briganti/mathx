@@ -1,9 +1,11 @@
 import argparse
+import json
 import subprocess
 from pathlib import Path
 
 import variables
-from plot import plot_bench
+from plot import plot_bench, plot_ulp
+from ulp import calculate_precision
 
 
 def create_dirs():
@@ -11,7 +13,7 @@ def create_dirs():
     Path(variables.REPORT_ULP_DIR).mkdir(parents=True, exist_ok=True)
 
 
-def execute_bench(verbose: bool):
+def execute_bench(graph: bool, verbose: bool):
     path = Path(variables.BENCH_DIR)
 
     if not path.exists():
@@ -59,11 +61,26 @@ def execute_bench(verbose: bool):
         stdout=output,
     )
 
+    if graph:
+        plot_bench()
+
+
+def execute_precision(graph: bool, verbose: bool):
+    data = calculate_precision()
+    if verbose:
+        print(json.dumps(data))
+
+    if graph:
+        plot_ulp()
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Example program using argparse")
     parser.add_argument(
-        "-b", "--benchmark", action="store_true", help="Execute the benchmarks command"
+        "-b", "--benchmark", action="store_true", help="Execute the cycles benchmarks"
+    )
+    parser.add_argument(
+        "-u", "--ulp", action="store_true", help="Execute the precision benchmark"
     )
     parser.add_argument("-g", "--graph", action="store_true", help="Generate the graph")
     parser.add_argument(
@@ -71,17 +88,17 @@ def main() -> int:
     )
 
     args = parser.parse_args()
+    if args.benchmark or args.ulp:
+        create_dirs()
 
     if args.benchmark:
-        create_dirs()
-        execute_bench(args.verbose)
+        execute_bench(args.graph, args.verbose)
 
-    if args.graph:
-        plot_bench()
+    if args.ulp:
+        execute_precision(args.graph, args.verbose)
 
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

@@ -137,7 +137,8 @@ int generate_reports(const std::filesystem::path& output_dir)
     }
 
     for (const auto& func : function_float_cases) {
-        const auto output_path = output_dir / (std::string(func.name) + ".csv");
+        const auto output_path
+            = output_dir / (std::string(func.name) + "_float" + ".csv");
         std::ofstream output(output_path);
         if (!output) {
             std::cerr << "failed to open report file '" << output_path.string()
@@ -167,6 +168,6 @@ int main(int argc, char** argv)
     }
 
     const auto output_dir = argc == 2 ? std::filesystem::path(argv[1])
-                                      : std::filesystem::path("report");
+                                      : std::filesystem::path("report/ulp");
     return generate_reports(output_dir);
 }
