@@ -1,0 +1,13 @@
+prec = 200!;
+
+c1 = round(pi/2, D, RZ);
+c2 = round(pi/2 - c1, 33, RZ);
+c3 = round(pi/2 - c1 - c2, 33, RZ);
+c4 = round(pi/2 - c1 - c2 - c3, 33, RZ);
+
+display = hexadecimal!;
+print("double const 2/PI =", round(2/pi, 33, RZ));
+print("double const C1 =", c1);
+print("double const C2 =", c2);
+print("double const C3 =", c3);
+print("double const C4 =", c4);

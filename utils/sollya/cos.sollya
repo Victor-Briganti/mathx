@@ -1,0 +1,25 @@
+prec = 300!;
+
+I = [-pi/4; pi/4];
+p = fpminimax(
+    cos(x),
+    [|0, 2, 4, 6|],
+    [|D, D, D, D|],
+    I,
+    absolute,
+    floating
+);
+
+print("--- Approximate maximum absolute error ---");
+J = [-pi/4; pi/4];
+print(dirtyinfnorm(p - cos(x), J));
+
+print("--- Polynomial approximation for cos(x) ---");
+print("Horner:", p);
+print("Canonical:", canonical(p));
+
+display=hexadecimal;
+print("--- Polynomial approximation for cos(x) [Hex] ---");
+print("Horner:", p);
+print("Canonical:", canonical(p));
+
