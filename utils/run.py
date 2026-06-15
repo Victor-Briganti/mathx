@@ -6,9 +6,13 @@ import sys
 from pathlib import Path
 from statistics import mean, median, stdev
 
-import variables
-from plot import plot_bench, plot_ulp
-from ulp import calculate_precision, load_absolute_error_samples, load_ulp_samples
+import script.variables as variables
+from script.plot import plot_bench, plot_ulp
+from script.ulp import (
+    calculate_precision,
+    load_absolute_error_samples,
+    load_ulp_samples,
+)
 
 
 def create_dirs():

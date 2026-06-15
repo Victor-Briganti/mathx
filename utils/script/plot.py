@@ -5,8 +5,8 @@ from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
-import variables
-from ulp import load_absolute_error_samples, load_ulp_samples
+import script.variables as variables
+from script.ulp import load_absolute_error_samples, load_ulp_samples
 
 
 def load_file(bench: str) -> dict[str, Any]:

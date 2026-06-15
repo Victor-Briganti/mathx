@@ -3,7 +3,7 @@ from csv import DictReader
 from pathlib import Path
 from statistics import stdev
 
-import variables
+import script.variables as variables
 
 
 def load_file(bench: str) -> list[dict[str, float]]:
