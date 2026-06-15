@@ -1,16 +1,162 @@
 import argparse
+import csv
 import json
 import subprocess
+import sys
 from pathlib import Path
+from statistics import mean, median, stdev
 
 import variables
 from plot import plot_bench, plot_ulp
-from ulp import calculate_precision
+from ulp import calculate_precision, load_absolute_error_samples, load_ulp_samples
 
 
 def create_dirs():
     Path(variables.REPORT_CYCLES_DIR).mkdir(parents=True, exist_ok=True)
     Path(variables.REPORT_ULP_DIR).mkdir(parents=True, exist_ok=True)
+
+
+def load_benchmark_report(report_path: Path) -> dict[str, object] | None:
+    try:
+        with open(report_path, "r", encoding="utf-8") as file:
+            return json.load(file)
+    except json.JSONDecodeError as error:
+        print(
+            f"Warning: skipping malformed benchmark report {report_path}: {error}",
+            file=sys.stderr,
+        )
+        return None
+
+
+def export_csv(verbose: bool) -> Path:
+    rows: dict[tuple[str, str], dict[str, str | float | int]] = {}
+
+    def get_row(function_name: str, numeric_type: str) -> dict[str, str | float | int]:
+        key = (function_name, numeric_type)
+        if key not in rows:
+            rows[key] = {
+                "Function": function_name,
+                "Type": numeric_type,
+                "CPU Time (Median)": 0.0,
+                "Real Time (Median)": 0.0,
+                "CPU Time (Std. Dev.)": 0.0,
+                "Real Time (Std. Dev.)": 0.0,
+                "ULP Mean": 0.0,
+                "ULP Median": 0.0,
+                "ULP Std. Dev.": 0.0,
+                "ULP Max": 0.0,
+                "Absolute Diff Mean": 0.0,
+                "Absolute Diff Median": 0.0,
+                "Absolute Diff Max": 0.0,
+            }
+        return rows[key]
+
+    for numeric_type in ("double", "float"):
+        for func in variables.TRIG_FUNCTIONS:
+            get_row(func.removeprefix("bench_"), numeric_type)
+
+    for report_name, numeric_type in (
+        (variables.BENCH, "double"),
+        (variables.BENCHF, "float"),
+    ):
+        report_path = Path(variables.REPORT_CYCLES_DIR) / f"{report_name}.json"
+        if not report_path.is_file():
+            continue
+
+        data = load_benchmark_report(report_path)
+        if data is None:
+            continue
+
+        for bench in data.get("benchmarks", []):
+            name = bench.get("name", "")
+
+            for func in variables.TRIG_FUNCTIONS:
+                function_name = func.removeprefix("bench_")
+                row = get_row(function_name, numeric_type)
+
+                if name == f"{func}_median":
+                    row["CPU Time (Median)"] = bench.get("cpu_time", 0.0)
+                    row["Real Time (Median)"] = bench.get("real_time", 0.0)
+                elif name == f"{func}_stddev":
+                    row["CPU Time (Std. Dev.)"] = bench.get("cpu_time", 0.0)
+                    row["Real Time (Std. Dev.)"] = bench.get("real_time", 0.0)
+
+    for use_float, numeric_type in ((False, "double"), (True, "float")):
+        try:
+            ulp_samples = load_ulp_samples(variables.TRIG_FUNCTIONS, use_float)
+        except FileNotFoundError:
+            ulp_samples = {}
+
+        try:
+            absolute_samples = load_absolute_error_samples(
+                variables.TRIG_FUNCTIONS, use_float
+            )
+        except FileNotFoundError:
+            absolute_samples = {}
+
+        for sample_name, values in ulp_samples.items():
+            function_name = sample_name.removesuffix("_float")
+            row = get_row(function_name, numeric_type)
+            row["ULP Mean"] = mean(values)
+            row["ULP Median"] = median(values)
+            row["ULP Std. Dev."] = stdev(values) if len(values) > 1 else 0.0
+            row["ULP Max"] = max(values, default=0.0)
+
+        for sample_name, values in absolute_samples.items():
+            function_name = sample_name.removesuffix("_float")
+            row = get_row(function_name, numeric_type)
+            row["Absolute Diff Mean"] = mean(values)
+            row["Absolute Diff Median"] = median(values)
+            row["Absolute Diff Max"] = max(values, default=0.0)
+
+    if not rows:
+        raise FileNotFoundError("No benchmark or precision reports available to export")
+
+    output_path = Path("report") / "summary.csv"
+    fieldnames = [
+        "Function",
+        "Type",
+        "CPU Time (Median)",
+        "Real Time (Median)",
+        "CPU Time (Std. Dev.)",
+        "Real Time (Std. Dev.)",
+        "ULP Mean",
+        "ULP Median",
+        "ULP Std. Dev.",
+        "ULP Max",
+        "Absolute Diff Mean",
+        "Absolute Diff Median",
+        "Absolute Diff Max",
+    ]
+
+    with open(output_path, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(fieldnames)
+        for row in sorted(
+            rows.values(), key=lambda item: (item["Type"], item["Function"])
+        ):
+            writer.writerow(
+                [
+                    row["Function"],
+                    row["Type"],
+                    row["CPU Time (Median)"],
+                    row["Real Time (Median)"],
+                    row["CPU Time (Std. Dev.)"],
+                    row["Real Time (Std. Dev.)"],
+                    row["ULP Mean"],
+                    row["ULP Median"],
+                    row["ULP Std. Dev."],
+                    row["ULP Max"],
+                    row["Absolute Diff Mean"],
+                    row["Absolute Diff Median"],
+                    row["Absolute Diff Max"],
+                ]
+            )
+
+    if verbose:
+        print(output_path)
+
+    return output_path
 
 
 def execute_bench(graph: bool, verbose: bool):
@@ -84,11 +230,14 @@ def main() -> int:
     )
     parser.add_argument("-g", "--graph", action="store_true", help="Generate the graph")
     parser.add_argument(
+        "-c", "--csv", action="store_true", help="Generate a CSV summary report"
+    )
+    parser.add_argument(
         "-v", "--verbose", action="store_true", help="Enable verbose output"
     )
 
     args = parser.parse_args()
-    if args.benchmark or args.ulp:
+    if args.benchmark or args.ulp or args.csv:
         create_dirs()
 
     if args.benchmark:
@@ -96,6 +245,9 @@ def main() -> int:
 
     if args.ulp:
         execute_precision(args.graph, args.verbose)
+
+    if args.csv:
+        export_csv(args.verbose)
 
     return 0
 
