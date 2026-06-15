@@ -5,6 +5,7 @@ from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
+
 import script.variables as variables
 from script.ulp import load_absolute_error_samples, load_ulp_samples
 
