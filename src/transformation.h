@@ -41,9 +41,9 @@ template <> struct CosPolyTraits<double> {
 
 template <> struct CosPolyTraits<float> {
     static constexpr float C0 = 1.0f;
-    static constexpr float C1 = -0x1.55554p-3f;
-    static constexpr float C2 = 0x1.1105bep-7f;
-    static constexpr float C3 = -0x1.98dd16p-13f;
+    static constexpr float C1 = -0x1.ffffb8p-2f;
+    static constexpr float C2 = 0x1.553f62p-5f;
+    static constexpr float C3 = -0x1.646eap-10f;
 };
 
 template <typename T> struct TanPolyTraits;
@@ -62,6 +62,30 @@ template <> struct TanPolyTraits<float> {
     static constexpr float C2 = 0x1.1c341cp-3f;
     static constexpr float C3 = 0x1.22c11cp-5f;
     static constexpr float C4 = 0x1.841666p-5f;
+};
+
+template <typename T> struct CodyWaiteTraits;
+
+template <> struct CodyWaiteTraits<double> {
+    using ReduceT = double;
+
+    static constexpr ReduceT INV_PI2 = 0x1.45f306dc9c883p-1;
+
+    static constexpr ReduceT C1 = 0x1.921fb54442d18p+0;
+    static constexpr ReduceT C2 = 0x1.1a626331p-54;
+    static constexpr ReduceT C3 = 0x1.1701b839p-88;
+    static constexpr ReduceT C4 = 0x1.44a40938p-121;
+};
+
+template <> struct CodyWaiteTraits<float> {
+    using ReduceT = double;
+
+    static constexpr ReduceT INV_PI2 = 0x1.45f306dc9c883p-1;
+
+    static constexpr ReduceT C1 = 0x1.921fb544p+0;
+    static constexpr ReduceT C2 = 0x1.0b4611a6p-34;
+    static constexpr ReduceT C3 = 0x1.3198a2ep-69;
+    static constexpr ReduceT C4 = 0x1.b839a252p-104;
 };
 
 //==============================================================================
@@ -96,29 +120,18 @@ template <typename T> static inline T neartoint(T x)
 
 template <typename T> static inline Reduction<T> cody_waite(const T x)
 {
-    // 2 / pi
-    constexpr T INV_PI2 = []() {
-        if constexpr (std::is_same_v<T, double>) {
-            return 0x1.45f306dc9c883p-1;
-        } else {
-            return 0x1.45f306dcp-1f;
-        }
-    }();
+    using Traits = CodyWaiteTraits<T>;
+    using R = typename Traits::ReduceT;
 
-    // Split representation of pi / 2
-    constexpr T C1 = static_cast<T>(0x1.921fb54400000p+0);
-    constexpr T C2 = static_cast<T>(0x1.0b4611a600000p-34);
-    constexpr T C3 = static_cast<T>(0x1.3198a2e000000p-69);
-    constexpr T C4 = static_cast<T>(0x1.b839a25200000p-104);
+    const R xr = static_cast<R>(x);
+    const R kf = neartoint<R>(xr * Traits::INV_PI2);
 
-    const T kf = neartoint(x * INV_PI2);
+    R r = xr - kf * Traits::C1;
+    r -= kf * Traits::C2;
+    r -= kf * Traits::C3;
+    r -= kf * Traits::C4;
 
-    T r = x - kf * C1;
-    r -= kf * C2;
-    r -= kf * C3;
-    r -= kf * C4;
-
-    return { .r = r, .q = static_cast<int>(kf) };
+    return { .r = static_cast<T>(r), .q = static_cast<int>(kf) };
 }
 
 template <typename T>
