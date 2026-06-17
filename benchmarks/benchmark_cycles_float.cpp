@@ -89,7 +89,8 @@ BENCHMARK(bench_sinx);
 
 static void bench_std_cos(benchmark::State& state)
 {
-    const auto& values = input_values<float>();
+    float pi = std::numbers::pi_v<float>;
+    const auto& values = input_values<float>(0.0, 2 * pi);
 
     for (auto _ : state) {
         float acc = 0.0;
@@ -109,7 +110,8 @@ BENCHMARK(bench_std_cos);
 
 static void bench_cos_horner(benchmark::State& state)
 {
-    const auto& values = input_values<float>();
+    float pi = std::numbers::pi_v<float>;
+    const auto& values = input_values<float>(0.0, 2 * pi);
 
     for (auto _ : state) {
         float acc = 0.0;
@@ -129,7 +131,8 @@ BENCHMARK(bench_cos_horner);
 
 static void bench_cos_estrin(benchmark::State& state)
 {
-    const auto& values = input_values<float>();
+    float pi = std::numbers::pi_v<float>;
+    const auto& values = input_values<float>(0.0, 2 * pi);
 
     for (auto _ : state) {
         float acc = 0.0;
@@ -149,7 +152,8 @@ BENCHMARK(bench_cos_estrin);
 
 static void bench_cosx(benchmark::State& state)
 {
-    const auto& values = input_values<float>();
+    float pi = std::numbers::pi_v<float>;
+    const auto& values = input_values<float>(0.0, 2 * pi);
 
     for (auto _ : state) {
         float acc = 0.0;
