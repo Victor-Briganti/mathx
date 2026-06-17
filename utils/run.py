@@ -11,6 +11,7 @@ from script.plot import plot_bench, plot_ulp
 from script.ulp import (
     calculate_precision,
     load_absolute_error_samples,
+    load_relative_error_samples,
     load_ulp_samples,
 )
 
@@ -52,6 +53,9 @@ def export_csv(verbose: bool) -> Path:
                 "Absolute Diff Mean": 0.0,
                 "Absolute Diff Median": 0.0,
                 "Absolute Diff Max": 0.0,
+                "Relative Diff Mean": 0.0,
+                "Relative Diff Median": 0.0,
+                "Relative Diff Max": 0.0,
             }
         return rows[key]
 
@@ -98,6 +102,13 @@ def export_csv(verbose: bool) -> Path:
         except FileNotFoundError:
             absolute_samples = {}
 
+        try:
+            relative_samples = load_relative_error_samples(
+                variables.TRIG_FUNCTIONS, use_float
+            )
+        except FileNotFoundError:
+            relative_samples = {}
+
         for sample_name, values in ulp_samples.items():
             function_name = sample_name.removesuffix("_float")
             row = get_row(function_name, numeric_type)
@@ -112,6 +123,13 @@ def export_csv(verbose: bool) -> Path:
             row["Absolute Diff Mean"] = mean(values)
             row["Absolute Diff Median"] = median(values)
             row["Absolute Diff Max"] = max(values, default=0.0)
+
+        for sample_name, values in relative_samples.items():
+            function_name = sample_name.removesuffix("_float")
+            row = get_row(function_name, numeric_type)
+            row["Relative Diff Mean"] = mean(values)
+            row["Relative Diff Median"] = median(values)
+            row["Relative Diff Max"] = max(values, default=0.0)
 
     if not rows:
         raise FileNotFoundError("No benchmark or precision reports available to export")
@@ -131,6 +149,9 @@ def export_csv(verbose: bool) -> Path:
         "Absolute Diff Mean",
         "Absolute Diff Median",
         "Absolute Diff Max",
+        "Relative Diff Mean",
+        "Relative Diff Median",
+        "Relative Diff Max",
     ]
 
     with open(output_path, "w", newline="", encoding="utf-8") as file:
@@ -154,6 +175,9 @@ def export_csv(verbose: bool) -> Path:
                     row["Absolute Diff Mean"],
                     row["Absolute Diff Median"],
                     row["Absolute Diff Max"],
+                    row["Relative Diff Mean"],
+                    row["Relative Diff Median"],
+                    row["Relative Diff Max"],
                 ]
             )
 

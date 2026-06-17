@@ -51,6 +51,14 @@ def calculate_absolute_error(reference: float, candidate: float) -> float:
     return abs(candidate - reference)
 
 
+def calculate_relative_error(reference: float, candidate: float) -> float:
+    scale = max(abs(reference), abs(candidate))
+    if scale == 0.0:
+        return 0.0
+
+    return abs(candidate - reference) / scale
+
+
 def load_error_samples(
     function_list: list[str],
     use_float: bool,
@@ -84,6 +92,12 @@ def load_absolute_error_samples(
     function_list: list[str], use_float: bool
 ) -> dict[str, list[float]]:
     return load_error_samples(function_list, use_float, calculate_absolute_error)
+
+
+def load_relative_error_samples(
+    function_list: list[str], use_float: bool
+) -> dict[str, list[float]]:
+    return load_error_samples(function_list, use_float, calculate_relative_error)
 
 
 def calculate_precision():
