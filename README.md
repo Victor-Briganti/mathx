@@ -1,78 +1,32 @@
-# mathx
+# MathX
 
-Minimal C++ project scaffold with CMake, GoogleTest, Google Benchmark, CTest integration, clang-format, clang-tidy, uv-based Python utilities, and GitHub Actions.
+MathX is a performance-oriented math library focused on fast approximate implementations of mathematical functions.
+The library focus on sacrificing numerical accuracy to prioritize execution speed.
 
-## Layout
+Currently, MathX provides implementations of trigonometric functions using two main strategies:
 
-- `src/`: production sources
-- `tests/`: unit tests
-- `benchmarks/`: benchmark sources
-- `utils/`: helper scripts
-- `cmake/`: shared CMake modules
+- **Polynomial approximations**
+- **Geometric approximations**
 
-## Requirements
+The project is intended for scenarios where full standard-library precision is not always required and a controlled loss of accuracy can be acceptable in exchange for faster execution.
 
-- CMake 3.31+
-- Ninja
-- Clang or GCC
-- Python 3
-- `uv`
+---
 
-## Configure and build
+## Building
+
+MathX uses CMake as its build system.
+
+The main external dependency is [Google Benchmark](https://github.com/google/benchmark), which is used to evaluate the performance of the implemented functions.
+
+To build the project, run:
 
 ```sh
-cmake --preset debug
-cmake --preset release
+cmake --preset release # or cmake --preset debug
 cmake --build build
 ```
 
-## Run with CTest
+## Polynomial Generation
 
-Run everything configured in a preset:
-
-```sh
-ctest --preset debug-all
-ctest --preset release-all
-```
-
-Run only unit tests:
-
-```sh
-ctest --preset debug-tests
-ctest --preset release-tests
-```
-
-Run only benchmarks:
-
-```sh
-ctest --preset debug-benchmarks
-ctest --preset release-benchmarks
-```
-
-You can also use labels directly:
-
-```sh
-ctest --test-dir build/debug -L test --output-on-failure
-ctest --test-dir build/debug -L benchmark --output-on-failure
-```
-
-## Formatting and static analysis
-
-```sh
-clang-format -i src/*.cpp src/*.h tests/*.cpp benchmarks/*.cpp
-clang-tidy -p build/debug src/mathx.cpp tests/mathx_tests.cpp benchmarks/mathx_benchmarks.cpp
-```
-
-## Benchmark utilities
-
-Export benchmark results:
-
-```sh
-build/benchmarks/mathx_benchmarks --output benchmark-results.json
-```
-
-Generate a graph:
-
-```sh
-uv run utils/plot_benchmarks.py benchmark-results.json --output benchmark-results.png
-```
+The implementations that rely on polynomial approximation use the [Sollya](https://www.sollya.org/) to generate them.
+The scripts with the polynomials are located at `utils/sollya`.
+These scripts are used to generate or adjust the polynomial coefficients used by the library.
